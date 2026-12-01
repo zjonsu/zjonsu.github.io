@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MacMount — Android·Garmin 파일을 Mac에서</title>
+<meta name="description" content="Android와 Garmin 스마트워치를 USB(MTP)로 연결해 앱 안 듀얼 패널에서 파일을 전송하는 macOS 앱. Finder FUSE 마운트 없이 OpenMTP처럼 동작합니다." />
+<meta property="og:title" content="MacMount — Android·Garmin 파일을 Mac에서" />
+<meta property="og:description" content="USB(MTP)로 기기를 연결하고, Mac | 기기 스플릿 UI에서 드래그앤드롭으로 파일을 주고받습니다." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="./assets/macmount-icon-256.png" type="image/png" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#e6f3f4;
+  --bg-deep:#0b1c24;
+  --ink:#0f1f28;
+  --ink-2:#2a4250;
+  --muted:#5a7380;
+  --line:rgba(15,31,40,.12);
+  --teal:#1f9bb0;
+  --teal-deep:#157a8c;
+  --teal-soft:#c8ebf0;
+  --foam:#f2fafb;
+  --amber:#e09a3e;
+  --shadow:0 18px 50px rgba(11,28,36,.2);
+  --font-display:"Outfit",Pretendard,system-ui,sans-serif;
+  --font-body:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;
+  --max:1080px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-body);
+  color:var(--ink);
+  background:var(--bg);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:.92em;
+  background:rgba(15,31,40,.06);
+  padding:.1em .35em;border-radius:6px;
+}
+.wrap{width:min(var(--max),100% - 40px);margin:0 auto}
+
+.hero{
+  position:relative;
+  min-height:100vh;min-height:100svh;
+  display:grid;align-items:end;overflow:hidden;color:#eaf8fb;
+  background:
+    radial-gradient(1100px 640px at 14% -8%, rgba(31,155,176,.55), transparent 58%),
+    radial-gradient(820px 520px at 90% 10%, rgba(224,154,62,.22), transparent 55%),
+    linear-gradient(165deg,#12323c 0%, #0b1c24 48%, #163842 100%);
+}
+.hero::before{
+  content:"";position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size:56px 56px;
+  mask-image:radial-gradient(circle at 48% 18%, #000 18%, transparent 72%);
+  opacity:.42;pointer-events:none;
+  animation:drift 20s linear infinite;
+}
+@keyframes drift{
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(-28px,-20px,0)}
+}
+.hero-inner{
+  position:relative;z-index:2;
+  width:min(var(--max),100% - 40px);margin:0 auto;
+  padding:72px 0 56px;
+  display:grid;gap:42px;grid-template-columns:1.05fr .95fr;align-items:end;
+}
+@media (max-width:900px){.hero-inner{grid-template-columns:1fr;padding-top:56px}}
+.brand-row{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.brand-row img{
+  width:64px;height:64px;border-radius:18px;
+  box-shadow:0 12px 36px rgba(0,0,0,.35);
+  animation:floaty 5.5s ease-in-out infinite;
+}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.brand-name{
+  font-family:var(--font-display);font-weight:800;
+  font-size:clamp(40px,8vw,74px);letter-spacing:-.045em;line-height:.95;
+}
+.hero h1{
+  font-family:var(--font-display);font-weight:700;
+  font-size:clamp(26px,4.2vw,40px);letter-spacing:-.03em;line-height:1.2;
+  max-width:16ch;margin-bottom:14px;
+}
+.hero .lead{
+  font-size:clamp(16px,2vw,18px);color:rgba(234,248,251,.78);
+  max-width:38ch;margin-bottom:28px;
+}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:14px 22px;border-radius:14px;
+  font-weight:700;font-size:15px;letter-spacing:-.01em;
+  transition:transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{
+  background:var(--teal);color:#041016;
+  box-shadow:0 10px 28px rgba(31,155,176,.35);
+}
+.btn-primary:hover{background:#2bb0c6}
+.btn-ghost{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.18);
+  color:#eaf8fb;backdrop-filter:blur(8px);
+}
+.btn-ghost:hover{background:rgba(255,255,255,.14)}
+.btn svg{width:18px;height:18px;flex-shrink:0}
+.dl-meta{margin-top:16px;font-size:12.5px;color:rgba(234,248,251,.55)}
+.dl-meta a{text-decoration:underline;text-underline-offset:2px;color:rgba(234,248,251,.72)}
+
+.stage{position:relative}
+.mock{
+  border-radius:16px;overflow:hidden;background:#f4fbfc;color:var(--ink);
+  border:1px solid rgba(255,255,255,.16);box-shadow:var(--shadow);
+  transform:translateY(18px);animation:rise .9s ease .15s both;
+}
+@keyframes rise{
+  from{opacity:0;transform:translateY(40px)}
+  to{opacity:1;transform:translateY(18px)}
+}
+@media (max-width:900px){
+  .mock{transform:none}
+  @keyframes rise{
+    from{opacity:0;transform:translateY(24px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+}
+.mock-bar{
+  display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;
+  background:linear-gradient(180deg,#e8f5f7,#dceef1);
+  border-bottom:1px solid rgba(15,31,40,.08);
+}
+.dot{width:11px;height:11px;border-radius:50%}
+.dot.r{background:#ff5f57}.dot.y{background:#febc2e}.dot.g{background:#28c840}
+.mock-title{margin-left:8px;font-size:12px;font-weight:600;color:var(--muted)}
+.mock-body{display:grid;grid-template-columns:1fr 1fr;min-height:300px}
+@media (max-width:640px){.mock-body{grid-template-columns:1fr}}
+.panel{padding:12px 12px 14px;min-width:0}
+.panel.mac{background:#eef7f8;border-right:1px solid rgba(15,31,40,.08)}
+.panel.dev{background:var(--foam)}
+@media (max-width:640px){.panel.mac{border-right:0;border-bottom:1px solid rgba(15,31,40,.08)}}
+.panel-head{
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:12px;font-weight:700;margin-bottom:10px;color:var(--ink-2);
+}
+.badge{
+  font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+  padding:3px 8px;border-radius:999px;background:var(--teal-soft);color:var(--teal-deep);
+}
+.row{
+  display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:center;
+  padding:8px 8px;border-radius:10px;font-size:12.5px;margin-bottom:4px;
+}
+.row:hover,.row.active{background:rgba(31,155,176,.14)}
+.row .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.row .size{color:var(--muted);font-size:11px}
+.device-chip{
+  position:absolute;right:-14px;bottom:24px;
+  width:132px;padding:12px;border-radius:22px;
+  background:linear-gradient(160deg,#0f4a56,#1f9bb0 60%,#2cc0d4);
+  color:#fff;box-shadow:0 16px 40px rgba(15,74,86,.4);
+  animation:floaty 6.2s ease-in-out infinite;
+}
+@media (max-width:900px){.device-chip{display:none}}
+.device-chip .p-title{font-size:11px;font-weight:700;opacity:.85;margin-bottom:6px}
+.device-chip .p-app{font-family:var(--font-display);font-size:17px;font-weight:800;letter-spacing:-.03em}
+.device-chip .p-note{margin-top:8px;font-size:10px;line-height:1.35;opacity:.78}
+
+section{padding:88px 0}
+@media (max-width:640px){section{padding:64px 0}}
+.kicker{
+  display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--teal-deep);margin-bottom:12px;
+}
+h2{
+  font-family:var(--font-display);
+  font-size:clamp(28px,4vw,42px);
+  letter-spacing:-.035em;line-height:1.15;margin-bottom:14px;
+}
+.section-lead{color:var(--ink-2);max-width:54ch;font-size:17px;margin-bottom:36px}
+
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media (max-width:860px){.features{grid-template-columns:1fr}}
+.feat{
+  padding:22px 22px 24px;border-radius:18px;
+  background:rgba(255,255,255,.55);border:1px solid var(--line);backdrop-filter:blur(6px);
+}
+.feat h3{font-family:var(--font-display);font-size:20px;letter-spacing:-.02em;margin:10px 0 8px}
+.feat p{font-size:14.5px;color:var(--ink-2)}
+.feat .mark{
+  width:36px;height:36px;border-radius:11px;display:grid;place-items:center;
+  background:var(--teal-soft);color:var(--teal-deep);font-weight:800;font-size:14px;
+}
+
+.two-col{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:start}
+@media (max-width:860px){.two-col{grid-template-columns:1fr}}
+.card-list{display:grid;gap:12px}
+.card{
+  padding:18px 20px;border-radius:16px;
+  background:rgba(255,255,255,.6);border:1px solid var(--line);
+}
+.card h3{font-size:16px;margin-bottom:6px}
+.card p,.card li{font-size:14px;color:var(--ink-2)}
+.card ul{padding-left:1.1em;display:grid;gap:4px}
+.side-panel{
+  padding:22px;border-radius:18px;
+  background:linear-gradient(165deg,#12323c,#0b1c24);
+  color:#eaf8fb;
+}
+.side-panel h3{font-family:var(--font-display);font-size:22px;margin-bottom:12px;letter-spacing:-.02em}
+.side-panel p,.side-panel li{font-size:14px;color:rgba(234,248,251,.78)}
+.side-panel ul{padding-left:1.1em;display:grid;gap:8px;margin-top:10px}
+.side-panel strong{color:#fff}
+
+.steps{display:grid;gap:14px;counter-reset:step}
+.step{
+  display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;
+  padding:18px 20px;border-radius:16px;background:rgba(255,255,255,.6);
+  border:1px solid var(--line);
+}
+.step::before{
+  counter-increment:step;content:counter(step);
+  width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  background:var(--bg-deep);color:var(--teal);
+  font-family:var(--font-display);font-weight:800;font-size:14px;
+}
+.step h3{font-size:16px;margin-bottom:4px}
+.step p{font-size:14px;color:var(--ink-2)}
+.note{
+  margin-top:22px;padding:14px 16px;border-radius:12px;
+  background:rgba(31,155,176,.12);border:1px solid rgba(31,155,176,.28);
+  font-size:13.5px;color:var(--ink-2);
+}
+.warn{
+  margin-top:14px;padding:14px 16px;border-radius:12px;
+  background:rgba(224,154,62,.14);border:1px solid rgba(224,154,62,.32);
+  font-size:13.5px;color:var(--ink-2);
+}
+
+.table-wrap{overflow-x:auto;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.55)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:rgba(31,155,176,.08)}
+tr:last-child td{border-bottom:0}
+td strong{font-weight:700}
+
+.download-band{
+  background:
+    radial-gradient(700px 320px at 20% 0%, rgba(31,155,176,.28), transparent 60%),
+    linear-gradient(180deg,#12323c,#0b1c24);
+  color:#eaf8fb;border-radius:28px;padding:48px 36px;text-align:center;
+}
+.download-band h2{color:#eaf8fb}
+.download-band .section-lead{margin:0 auto 28px;color:rgba(234,248,251,.72)}
+.download-band .cta-row{justify-content:center}
+.download-band .dl-meta{color:rgba(234,248,251,.5)}
+.download-band .dl-meta a{color:rgba(234,248,251,.7)}
+
+footer{padding:28px 0 48px;text-align:center;color:var(--muted);font-size:13px}
+footer a{text-decoration:underline;text-underline-offset:2px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="brand-row">
+        <img src="./assets/macmount-icon-256.png" width="64" height="64" alt="MacMount 아이콘" />
+        <div class="brand-name">MacMount</div>
+      </div>
+      <h1>Android·Garmin 파일을 앱 안에서 바로.</h1>
+      <p class="lead">Finder FUSE 마운트 없이, OpenMTP처럼 Mac | 기기 듀얼 패널에서 USB(MTP)로 파일을 주고받습니다.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/zjonsu/zjonsu.github.io/releases/download/v1.0.0-macmount/MacMount-1.0.dmg" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 19h16"/></svg>
+          Mac 앱 다운로드
+        </a>
+        <a class="btn btn-ghost" href="#install">설치 방법</a>
+      </div>
+      <p class="dl-meta">macOS 14+ · Apple Silicon · v1.0 · 약 7.3 MB<br>
+        처음 실행 시 우클릭 → 열기로 실행하세요 (자체 서명 앱).
+        · <a href="#download">다운로드</a></p>
+    </div>
+
+    <div class="stage">
+      <div class="mock" aria-hidden="true">
+        <div class="mock-bar">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span class="mock-title">MacMount — 전송</span>
+        </div>
+        <div class="mock-body">
+          <div class="panel mac">
+            <div class="panel-head"><span>Mac · Documents</span><span class="badge">로컬</span></div>
+            <div class="row active"><span>📄</span><div class="name">workout.fit</div><div class="size">248 KB</div></div>
+            <div class="row"><span>📁</span><div class="name">Music</div><div class="size">12</div></div>
+            <div class="row"><span>📄</span><div class="name">notes.txt</div><div class="size">4 KB</div></div>
+            <div class="row"><span>📄</span><div class="name">route.gpx</div><div class="size">36 KB</div></div>
+          </div>
+          <div class="panel dev">
+            <div class="panel-head"><span>Forerunner 965</span><span class="badge">MTP</span></div>
+            <div class="row"><span>📁</span><div class="name">GARMIN</div><div class="size">8</div></div>
+            <div class="row"><span>📁</span><div class="name">Music</div><div class="size">24</div></div>
+            <div class="row"><span>📄</span><div class="name">Activities</div><div class="size">—</div></div>
+            <div class="row"><span>📄</span><div class="name">NewFiles</div><div class="size">—</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="device-chip">
+        <div class="p-title">USB · MTP</div>
+        <div class="p-app">듀얼 패널</div>
+        <div class="p-note">드래그앤드롭으로 Mac ↔ 기기 전송</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <span class="kicker">Why MacMount</span>
+    <h2>기기를 마운트하지 않고, 앱에서 바로 전송합니다.</h2>
+    <p class="section-lead">Android File Transfer·Garmin Express·OpenMTP가 점유하는 MTP 세션 대신, MacMount가 세션을 유지한 채 목록·푸시·풀·삭제·이름 변경을 처리합니다.</p>
+    <div class="features">
+      <article class="feat">
+        <div class="mark">1</div>
+        <h3>OpenMTP식 듀얼 패널</h3>
+        <p>왼쪽은 Mac, 오른쪽은 기기. 파일 선택 후 보내기/받기, 또는 패널로 드래그앤드롭하면 됩니다.</p>
+      </article>
+      <article class="feat">
+        <div class="mark">2</div>
+        <h3>Android · Garmin</h3>
+        <p>USB MTP로 Android 폰/태블릿과 Garmin 스마트워치(Forerunner 등)를 인식해 같은 UI에서 다룹니다.</p>
+      </article>
+      <article class="feat">
+        <div class="mark">3</div>
+        <h3>세션 유지 헬퍼</h3>
+        <p><code>macmount-mtp</code>가 go-mtpfs 스택으로 연결을 유지하고 JSON으로 list/push/pull/rm/rename을 처리합니다.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="kicker">Features</span>
+    <h2>전송에 필요한 것부터 정리했습니다.</h2>
+    <div class="two-col">
+      <div class="card-list">
+        <div class="card">
+          <h3>파일 브라우저</h3>
+          <ul>
+            <li>이름 · 크기 · 생성일 · 수정일 컬럼</li>
+            <li>폴더 이동, 선택, 우클릭 메뉴</li>
+            <li>기기 쪽 파일/폴더 이름 변경</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>전송</h3>
+          <ul>
+            <li>Mac → 기기, 기기 → Mac 드래그앤드롭</li>
+            <li>Finder에서 기기 패널로 드롭</li>
+            <li>전송 진행·완료 상태 표시</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>기기 탐지</h3>
+          <ul>
+            <li>USB MTP 자동 스캔</li>
+            <li>ADB로 USB 디버깅 기기 인식 후 MTP 전송</li>
+            <li>케이블 분리 시 연결 상태 갱신</li>
+          </ul>
+        </div>
+      </div>
+      <aside class="side-panel">
+        <h3>이런 작업에 맞습니다</h3>
+        <p>워치에 음악·코스를 넣거나, 폰에서 사진을 빠르게 빼올 때 Finder 마운트보다 가벼운 경로입니다.</p>
+        <ul>
+          <li><strong>Garmin</strong> — Music, GARMIN 폴더, 활동/코스 파일</li>
+          <li><strong>Android</strong> — DCIM, Download, Documents 등 MTP 공유 폴더</li>
+          <li><strong>한 화면</strong> — 로컬과 기기를 나란히 두고 복사</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="kicker">Requirements</span>
+    <h2>지원 환경</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>항목</th><th>내용</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>macOS</strong></td><td>14.0 이상</td></tr>
+          <tr><td><strong>칩</strong></td><td>Apple Silicon (arm64) 빌드</td></tr>
+          <tr><td><strong>연결</strong></td><td>USB · MTP (권장). ADB로 기기 인식 가능</td></tr>
+          <tr><td><strong>기기</strong></td><td>Android (파일 전송/MTP 모드), Garmin 스마트워치</td></tr>
+          <tr><td><strong>동시 사용</strong></td><td>OpenMTP, Garmin Express, Android File Transfer, MacDroid 등은 종료 후 연결</td></tr>
+          <tr><td><strong>미지원</strong></td><td>Wi-Fi 무선 전송(UI만), 폴더 재귀 일괄 전송</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <span class="kicker">Install</span>
+    <h2>설치와 첫 연결</h2>
+    <p class="section-lead">DMG를 받아 앱을 설치한 뒤, 다른 MTP 앱을 끄고 USB로 기기를 연결하면 됩니다. libusb는 앱에 포함되어 있습니다.</p>
+    <div class="steps">
+      <div class="step">
+        <div>
+          <h3>DMG 설치</h3>
+          <p><strong>MacMount-1.0.dmg</strong>를 열고 <code>MacMount.app</code>을 응용 프로그램 폴더로 끌어다 놓습니다.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>첫 실행 (Gatekeeper)</h3>
+          <p>자체 서명 앱이라 “확인되지 않은 개발자” 경고가 날 수 있습니다. 앱을 <strong>우클릭 → 열기</strong>로 실행하세요.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>기기 준비</h3>
+          <p>Android는 USB 연결 후 <strong>파일 전송 / MTP</strong> 모드로 둡니다. Garmin은 USB로 연결합니다. 다른 MTP 점유 앱은 모두 종료합니다.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>연결 · 전송</h3>
+          <p>MacMount에서 기기를 선택하고 <strong>MTP로 연결</strong>을 누릅니다. 왼쪽(Mac) ↔ 오른쪽(기기)에서 드래그앤드롭하거나 우클릭으로 보내기/받기를 사용합니다. 끝나면 <strong>연결 해제</strong> 후 케이블을 뽑습니다.</p>
+        </div>
+      </div>
+    </div>
+    <p class="note">MTP는 프로토콜 특성상 대용량·다수 파일에서 시간이 걸릴 수 있습니다. 전송 중에는 케이블을 뽑지 마세요.</p>
+    <p class="warn">같은 USB 기기를 여러 MTP 앱이 동시에 열면 연결이 불안정해집니다. MacMount 사용 중에는 OpenMTP·Garmin Express·Android File Transfer를 꺼 두세요.</p>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <div class="download-band">
+      <h2>지금 받아 설치하기</h2>
+      <p class="section-lead">MacMount v1.0 — macOS 14+ · Apple Silicon · 개인용</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/zjonsu/zjonsu.github.io/releases/download/v1.0.0-macmount/MacMount-1.0.dmg" download>
+          MacMount-1.0.dmg
+        </a>
+        <a class="btn btn-ghost" href="https://zjonsu.github.io/">다른 앱 보기</a>
+      </div>
+      <p class="dl-meta" style="margin-top:18px">
+        <a href="https://github.com/zjonsu/zjonsu.github.io/releases/tag/v1.0.0-macmount" target="_blank" rel="noopener">릴리즈 노트</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    MacMount — <a href="https://zjonsu.github.io/">zjonsu.github.io</a>
+  </div>
+</footer>
+
+</body>
+</html>
