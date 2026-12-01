@@ -227,6 +227,7 @@ footer .meta{margin-top:16px;font-size:12.5px;color:var(--muted)}
     <a href="#saas" class="desk">SaaS 장점</a>
     <a href="#domains">도메인</a>
     <a href="#platform" class="desk">플랫폼</a>
+    <a href="#deep-ops" class="desk">운영 가치</a>
     <a href="#architecture" class="desk">아키텍처</a>
     <a class="cta" href="#domains" style="padding:8px 14px;font-size:13px;border-radius:10px">도메인 둘러보기</a>
   </nav>
@@ -533,6 +534,57 @@ footer .meta{margin-top:16px;font-size:12.5px;color:var(--muted)}
       <div class="feat reveal"><div class="fi">🏠</div><h4>메인 홈</h4><p>오늘의 근무, 내 회의, 최근 게시, 빠른 실행, 팝업 공지, 시계·날씨.</p></div>
       <div class="feat reveal"><div class="fi">🎨</div><h4>개인화 UI</h4><p>글자 크기, 그리드 간격, 본문 폭, 곡률, 라이트/다크 테마를 사용자별로 저장.</p></div>
       <div class="feat reveal"><div class="fi">📬</div><h4>배치 · 메일</h4><p>메일 발송·회의 리마인더 등 배치를 관리자 화면에서 수동/주기 실행.</p></div>
+    </div>
+  </div>
+</section>
+
+
+<section id="deep-ops" class="alt">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker">Operations</div>
+      <h2>도입·운영 관점에서 보는 세부 가치</h2>
+      <p>기능 목록을 넘어, 실제 조직에 넣을 때 달라지는 운영 포인트를 정리했습니다.</p>
+    </div>
+    <div class="adv-grid">
+      <article class="adv reveal"><div class="ico">A</div><h3>권한은 사람보다 조직에</h3><p>구매그룹처럼 부서에 역할을 붙이면 인사이동·신규 입사에 자동 승계됩니다. 개인마다 권한을 다시 주지 않아도 됩니다. 메뉴 트리는 역할별로 제한됩니다.</p></article>
+      <article class="adv reveal"><div class="ico">B</div><h3>결재는 공통 인프라</h3><p>새 업무를 만들 때 결재 UI를 다시 만들지 않습니다. REST로 기안하고 콜백으로 결과를 받습니다. 문서별 시크릿으로 위조를 막고, 이력은 append-only로 남습니다.</p></article>
+      <article class="adv reveal"><div class="ico">C</div><h3>금액·번호·승인의 정합성</h3><p>품목 금액은 서버 재계산, 채번은 원자적 발급, 결재는 단계 잠금. 구매접수는 원본 PR을 바꾸지 않는 작업본 구조로 감사 추적이 가능합니다.</p></article>
+      <article class="adv reveal"><div class="ico">D</div><h3>열람권한 6종 + 존재 비공개</h3><p>USER/ROLE/TEAM/HEADQUARTERS/DIVISION/ALL. 권한 없으면 403이 아니라 존재 여부까지 숨기고 열람불가 페이지로 보냅니다. 첨부는 UUID로 IDOR를 차단합니다.</p></article>
+      <article class="adv reveal"><div class="ico">E</div><h3>AI는 보조, 업무는 지속</h3><p>지출품의서 파싱·에디터·아이템 유사판정에 AI를 쓰되, 꺼지거나 실패해도 수동 흐름으로 이어집니다. 모델은 관리자 화면에서 Gemini/Ollama를 바꿉니다.</p></article>
+      <article class="adv reveal"><div class="ico">F</div><h3>목록 화면이 버팀</h3><p>AxGrid 가상 스크롤·서버 집계·무한 스크롤·컬럼 fit·개인화(너비/숨김/행색)로 현업이 매일 쓰는 그리드 성능을 지킵니다. EXCEL/PDF 내보내기와 범위 합계도 기본입니다.</p></article>
+    </div>
+
+    <div class="domain reveal" style="margin-top:28px">
+      <h3 style="font-family:var(--display);font-size:22px;font-weight:800;letter-spacing:-.03em;margin-bottom:12px">구매 프로세스 한눈에</h3>
+      <p style="color:var(--ink-2);font-size:14.5px;margin-bottom:14px">현업 요청 → 전자결재 → 구매팀 접수 작업본 → (로드맵) 계약·진행. 승인된 요청 원본은 불변입니다.</p>
+      <div class="flow" style="font-size:13px">
+        <span class="st">1. 구매요청 작성</span><span class="arr">→</span>
+        <span class="st">2. 전자결재</span><span class="arr">→</span>
+        <span class="st">3. 자동 접수 생성</span><span class="arr">→</span>
+        <span class="st">4. 검토·분할·이관</span><span class="arr">→</span>
+        <span class="st">5. 구매진행(준비중)</span>
+      </div>
+      <div class="two-col" style="margin-top:18px">
+        <div class="mini">
+          <h5>현업이 얻는 것</h5>
+          <p>위저드 작성, AI 품의서 채움, 임시저장, 열람권한, 결재 상태 추적, 요청 목록 집계·내보내기.</p>
+        </div>
+        <div class="mini">
+          <h5>구매팀이 얻는 것</h5>
+          <p>자동 접수, 수의계약 Compliance 게이트, 예산 초과 차단, 품목 분할/이관/합치기, 부분반려 결재.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="domain reveal" style="margin-top:18px">
+      <h3 style="font-family:var(--display);font-size:22px;font-weight:800;letter-spacing:-.03em;margin-bottom:12px">전자결재가 묶는 업무</h3>
+      <ul class="feat-list">
+        <li><span class="ck">✓</span><span><b>구매요청 상신/결과</b> — 승인 시 접수 자동 생성, 반송·회수 시 DRAFT 복귀</span></li>
+        <li><span class="ck">✓</span><span><b>아이템·공급업체 등록</b> — 동일 엔진으로 검수·승인</span></li>
+        <li><span class="ck">✓</span><span><b>구매 부분반려</b> — 선택 품목만 반려 확정</span></li>
+        <li><span class="ck">✓</span><span><b>독립 기안</b> — 관리자 양식 빌더 기반 일반 문서</span></li>
+      </ul>
     </div>
   </div>
 </section>
