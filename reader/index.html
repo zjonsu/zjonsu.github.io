@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Reader — Apple Books 스타일 전자책 리더</title>
+<meta name="description" content="Android용 EPUB·PDF·TXT 전자책 리더. Google Drive 폴더 동기화, 분류 폴더, 집중 가이드, 가로 페이지/세로 스크롤, 나눔 글꼴과 테마까지." />
+<meta property="og:title" content="Reader — Apple Books 스타일 전자책 리더" />
+<meta property="og:description" content="로컬 가져오기와 Drive 동기화로 책장을 채우고, 집중 모드와 페이지 넘김으로 읽습니다. Android APK 제공." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://zjonsu.github.io/reader/" />
+<link rel="canonical" href="https://zjonsu.github.io/reader/" />
+<link rel="icon" href="./assets/reader-icon-256.png" type="image/png" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#e7efe9;
+  --bg-deep:#1a2a24;
+  --ink:#14201b;
+  --ink-2:#3d5248;
+  --muted:#6b7f74;
+  --line:rgba(20,32,27,.12);
+  --forest:#3d5c4e;
+  --forest-deep:#2a4238;
+  --forest-soft:#d5e6dc;
+  --foam:#f4faf6;
+  --gold:#c4a574;
+  --shadow:0 18px 50px rgba(26,42,36,.22);
+  --font-display:"Outfit",Pretendard,system-ui,sans-serif;
+  --font-body:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;
+  --max:1080px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-body);
+  color:var(--ink);
+  background:var(--bg);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:.92em;
+  background:rgba(20,32,27,.06);
+  padding:.1em .35em;border-radius:6px;
+}
+.wrap{width:min(var(--max),100% - 40px);margin:0 auto}
+
+.hero{
+  position:relative;
+  min-height:100vh;min-height:100svh;
+  display:grid;align-items:end;overflow:hidden;color:#eef6f1;
+  background:
+    radial-gradient(1100px 640px at 14% -8%, rgba(61,92,78,.55), transparent 58%),
+    radial-gradient(820px 520px at 92% 10%, rgba(196,165,116,.18), transparent 55%),
+    linear-gradient(165deg:#243830 0%, #1a2a24 48%, #2a4238 100%);
+}
+.hero::before{
+  content:"";position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+  background-size:56px 56px;
+  mask-image:radial-gradient(circle at 48% 18%, #000 18%, transparent 72%);
+  opacity:.42;pointer-events:none;
+  animation:drift 20s linear infinite;
+}
+@keyframes drift{
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(-28px,-20px,0)}
+}
+.hero-inner{
+  position:relative;z-index:2;
+  width:min(var(--max),100% - 40px);margin:0 auto;
+  padding:72px 0 56px;
+  display:grid;gap:42px;grid-template-columns:1.05fr .95fr;align-items:end;
+}
+@media (max-width:900px){.hero-inner{grid-template-columns:1fr;padding-top:56px}}
+.brand-row{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.brand-row img{
+  width:64px;height:64px;border-radius:18px;
+  box-shadow:0 12px 36px rgba(0,0,0,.35);
+  animation:floaty 5.5s ease-in-out infinite;
+}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.brand-name{
+  font-family:var(--font-display);font-weight:800;
+  font-size:clamp(40px,8vw,74px);letter-spacing:-.045em;line-height:.95;
+}
+.hero h1{
+  font-family:var(--font-display);font-weight:700;
+  font-size:clamp(26px,4.2vw,40px);letter-spacing:-.03em;line-height:1.2;
+  max-width:14ch;margin-bottom:14px;
+}
+.hero .lead{
+  font-size:clamp(16px,2vw,18px);color:rgba(238,246,241,.78);
+  max-width:40ch;margin-bottom:28px;
+}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:14px 22px;border-radius:14px;
+  font-weight:700;font-size:15px;letter-spacing:-.01em;
+  transition:transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{
+  background:var(--gold);color:#1a2a24;
+  box-shadow:0 10px 28px rgba(196,165,116,.35);
+}
+.btn-primary:hover{background:#d4b684}
+.btn-ghost{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.18);
+  color:#eef6f1;backdrop-filter:blur(8px);
+}
+.btn-ghost:hover{background:rgba(255,255,255,.14)}
+.btn svg{width:18px;height:18px;flex-shrink:0}
+.dl-meta{margin-top:16px;font-size:12.5px;color:rgba(238,246,241,.55)}
+.dl-meta a{text-decoration:underline;text-underline-offset:2px;color:rgba(238,246,241,.72)}
+
+.stage{position:relative}
+.phone{
+  width:min(280px,100%);margin:0 auto;
+  border-radius:36px;padding:12px;
+  background:linear-gradient(160deg,#2f463c,#1a2a24);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:var(--shadow);
+  transform:translateY(18px);animation:rise .9s ease .15s both;
+}
+@keyframes rise{
+  from{opacity:0;transform:translateY(40px)}
+  to{opacity:1;transform:translateY(18px)}
+}
+@media (max-width:900px){
+  .phone{transform:none}
+  @keyframes rise{
+    from{opacity:0;transform:translateY(24px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+}
+.phone-notch{
+  width:96px;height:10px;border-radius:999px;margin:4px auto 10px;
+  background:rgba(0,0,0,.35);
+}
+.phone-screen{
+  border-radius:26px;overflow:hidden;background:#f7f3eb;color:#1c1c1e;
+  min-height:420px;display:flex;flex-direction:column;
+}
+.shelf-top{
+  padding:16px 16px 10px;
+  background:linear-gradient(180deg,#fffbf5,#f7f3eb);
+  border-bottom:1px solid rgba(28,28,30,.08);
+}
+.shelf-title{
+  font-family:var(--font-display);font-weight:700;font-size:22px;
+  letter-spacing:-.03em;display:flex;align-items:baseline;gap:8px;
+}
+.shelf-title span{font-size:13px;font-weight:600;color:#6e6e73}
+.shelf-search{
+  margin-top:10px;height:34px;border-radius:10px;
+  background:rgba(28,28,30,.06);border:1px solid rgba(28,28,30,.06);
+}
+.folder-row{display:flex;gap:8px;padding:12px 14px 4px}
+.folder-pill{
+  font-size:11px;font-weight:700;padding:6px 10px;border-radius:999px;
+  background:#fff;border:1px solid rgba(28,28,30,.1);color:#3d5248;
+}
+.folder-pill.on{background:var(--forest);color:#fff;border-color:transparent}
+.book-list{padding:6px 14px 14px;display:grid;gap:8px;flex:1}
+.book-row{
+  display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;
+  padding:8px 10px;border-radius:12px;background:#fffbf5;
+  border:1px solid rgba(28,28,30,.08);
+}
+.cover{
+  width:28px;height:40px;border-radius:4px;
+  background:linear-gradient(160deg,#c4a574,#8b7355);
+  box-shadow:1px 2px 0 rgba(0,0,0,.12);
+}
+.cover.c2{background:linear-gradient(160deg,#3d5c4e,#2a4238)}
+.cover.c3{background:linear-gradient(160deg,#6e8a9e,#3d5566)}
+.book-meta .t{font-size:13px;font-weight:700;letter-spacing:-.02em}
+.book-meta .s{font-size:10.5px;color:#6e6e73;margin-top:2px}
+.prog{font-size:10px;font-weight:700;color:var(--forest)}
+.focus-chip{
+  position:absolute;right:-8px;bottom:36px;
+  width:150px;padding:12px;border-radius:18px;
+  background:linear-gradient(160deg,#2a4238,#3d5c4e 60%,#6f8f7c);
+  color:#eef6f1;box-shadow:0 16px 40px rgba(26,42,36,.45);
+  animation:floaty 6.2s ease-in-out infinite;
+}
+@media (max-width:900px){.focus-chip{display:none}}
+.focus-chip .p-title{font-size:11px;font-weight:700;opacity:.85;margin-bottom:6px}
+.focus-chip .p-app{font-family:var(--font-display);font-size:15px;font-weight:700;letter-spacing:-.03em}
+.focus-chip .p-note{margin-top:8px;font-size:10px;line-height:1.35;opacity:.78}
+
+section{padding:88px 0}
+@media (max-width:640px){section{padding:64px 0}}
+.kicker{
+  display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--forest-deep);margin-bottom:12px;
+}
+h2{
+  font-family:var(--font-display);
+  font-size:clamp(28px,4vw,42px);
+  letter-spacing:-.035em;line-height:1.15;margin-bottom:14px;
+}
+.section-lead{color:var(--ink-2);max-width:54ch;font-size:17px;margin-bottom:36px}
+
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media (max-width:860px){.features{grid-template-columns:1fr}}
+.feat{
+  padding:22px 22px 24px;border-radius:18px;
+  background:rgba(255,255,255,.55);border:1px solid var(--line);backdrop-filter:blur(6px);
+}
+.feat h3{font-family:var(--font-display);font-size:20px;letter-spacing:-.02em;margin:10px 0 8px}
+.feat p{font-size:14.5px;color:var(--ink-2)}
+.feat .mark{
+  width:36px;height:36px;border-radius:11px;display:grid;place-items:center;
+  background:var(--forest-soft);color:var(--forest-deep);font-weight:800;font-size:14px;
+}
+
+.two-col{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:start}
+@media (max-width:860px){.two-col{grid-template-columns:1fr}}
+.card-list{display:grid;gap:12px}
+.card{
+  padding:18px 20px;border-radius:16px;
+  background:rgba(255,255,255,.6);border:1px solid var(--line);
+}
+.card h3{font-size:16px;margin-bottom:6px}
+.card p,.card li{font-size:14px;color:var(--ink-2)}
+.card ul{padding-left:1.1em;display:grid;gap:4px}
+.side-panel{
+  padding:22px;border-radius:18px;
+  background:linear-gradient(165deg,#243830,#1a2a24);
+  color:#eef6f1;
+}
+.side-panel h3{font-family:var(--font-display);font-size:22px;margin-bottom:12px;letter-spacing:-.02em}
+.side-panel p,.side-panel li{font-size:14px;color:rgba(238,246,241,.78)}
+.side-panel ul{padding-left:1.1em;display:grid;gap:8px;margin-top:10px}
+.side-panel strong{color:#fff}
+
+.mode-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media (max-width:700px){.mode-grid{grid-template-columns:1fr}}
+.mode{
+  padding:22px;border-radius:18px;
+  background:rgba(255,255,255,.6);border:1px solid var(--line);
+}
+.mode h3{font-family:var(--font-display);font-size:18px;margin-bottom:8px;letter-spacing:-.02em}
+.mode p{font-size:14px;color:var(--ink-2)}
+
+.steps{display:grid;gap:14px;counter-reset:step}
+.step{
+  display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;
+  padding:18px 20px;border-radius:16px;background:rgba(255,255,255,.6);
+  border:1px solid var(--line);
+}
+.step::before{
+  counter-increment:step;content:counter(step);
+  width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  background:var(--bg-deep);color:#c4a574;
+  font-family:var(--font-display);font-weight:800;font-size:14px;
+}
+.step h3{font-size:16px;margin-bottom:4px}
+.step p{font-size:14px;color:var(--ink-2)}
+.note{
+  margin-top:22px;padding:14px 16px;border-radius:12px;
+  background:rgba(61,92,78,.1);border:1px solid rgba(61,92,78,.24);
+  font-size:13.5px;color:var(--ink-2);
+}
+.warn{
+  margin-top:14px;padding:14px 16px;border-radius:12px;
+  background:rgba(196,165,116,.18);border:1px solid rgba(196,165,116,.4);
+  font-size:13.5px;color:var(--ink-2);
+}
+
+.table-wrap{overflow-x:auto;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.55)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:rgba(61,92,78,.08)}
+tr:last-child td{border-bottom:0}
+td strong{font-weight:700}
+
+.download-band{
+  background:
+    radial-gradient(700px 320px at 20% 0%, rgba(61,92,78,.4), transparent 60%),
+    linear-gradient(180deg,#243830,#1a2a24);
+  color:#eef6f1;border-radius:28px;padding:48px 36px;text-align:center;
+}
+.download-band h2{color:#eef6f1}
+.download-band .section-lead{margin:0 auto 28px;color:rgba(238,246,241,.72)}
+.download-band .cta-row{justify-content:center}
+.download-band .dl-meta{color:rgba(238,246,241,.5)}
+.download-band .dl-meta a{color:rgba(238,246,241,.7)}
+.download-band .btn-primary{
+  background:var(--gold);color:#1a2a24;
+}
+
+footer{padding:28px 0 48px;text-align:center;color:var(--muted);font-size:13px}
+footer a{text-decoration:underline;text-underline-offset:2px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="brand-row">
+        <img src="./assets/reader-icon-256.png" width="64" height="64" alt="Reader 아이콘" />
+        <div class="brand-name">Reader</div>
+      </div>
+      <h1>책장에서 집중 읽기까지.</h1>
+      <p class="lead">Apple Books 톤의 Android 전자책 리더. EPUB·PDF·TXT를 로컬로 가져오거나 Google Drive 폴더와 동기화해 읽습니다.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/zjonsu/zjonsu.github.io/releases/download/v1.0.0-reader/Reader-1.0.apk" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 19h16"/></svg>
+          Android APK 다운로드
+        </a>
+        <a class="btn btn-ghost" href="#install">설치 방법</a>
+      </div>
+      <p class="dl-meta">Android 8+ · v1.0 · 약 30 MB<br>
+        알 수 없는 앱 설치를 허용해야 할 수 있습니다.
+        · <a href="#download">다운로드</a></p>
+    </div>
+
+    <div class="stage">
+      <div class="phone" aria-hidden="true">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="shelf-top">
+            <div class="shelf-title">도서 <span>3권</span></div>
+            <div class="shelf-search"></div>
+          </div>
+          <div class="folder-row">
+            <span class="folder-pill on">소설</span>
+            <span class="folder-pill">비문학</span>
+            <span class="folder-pill">과학</span>
+          </div>
+          <div class="book-list">
+            <div class="book-row">
+              <div class="cover"></div>
+              <div class="book-meta"><div class="t">자유론</div><div class="s">EPUB · 이어 읽기</div></div>
+              <div class="prog">42%</div>
+            </div>
+            <div class="book-row">
+              <div class="cover c2"></div>
+              <div class="book-meta"><div class="t">사피엔스</div><div class="s">PDF · Drive</div></div>
+              <div class="prog">18%</div>
+            </div>
+            <div class="book-row">
+              <div class="cover c3"></div>
+              <div class="book-meta"><div class="t">메모 모음</div><div class="s">TXT · 로컬</div></div>
+              <div class="prog">6%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="focus-chip">
+        <div class="p-title">Focus guide</div>
+        <div class="p-app">줄 단위 집중 모드</div>
+        <div class="p-note">가이드 끝에서 탭하면 다음 블록·페이지로</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <span class="kicker">Why Reader</span>
+    <h2>클라우드 책장과, 읽는 손맛을 같이.</h2>
+    <p class="section-lead">파일을 모아 두기만 하는 뷰어가 아니라, 폴더 분류·위치 복원·집중 가이드까지 일상 읽기 흐름에 맞춘 네이티브 리더입니다.</p>
+    <div class="features">
+      <article class="feat">
+        <div class="mark">1</div>
+        <h3>EPUB · PDF · TXT</h3>
+        <p>세 형식을 한 책장에서 엽니다. EPUB은 챕터 파싱·목차, PDF는 페이지 렌더, TXT는 순수 텍스트로 읽습니다.</p>
+      </article>
+      <article class="feat">
+        <div class="mark">2</div>
+        <h3>Google Drive 동기화</h3>
+        <p>지정한 Drive 폴더를 연결하면 목록을 맞추고, 열 때 캐시로 내려받아 오프라인처럼 이어 읽습니다.</p>
+      </article>
+      <article class="feat">
+        <div class="mark">3</div>
+        <h3>집중 가이드</h3>
+        <p>화면을 흐리게 두고 몇 줄만 밝힙니다. 탭으로 블록을 넘기고, 마지막에서 다음 페이지로 이어집니다.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="kicker">Library</span>
+    <h2>책장을 폴더로 정리합니다.</h2>
+    <div class="two-col">
+      <div class="card-list">
+        <div class="card">
+          <h3>가져오기</h3>
+          <ul>
+            <li>로컬 파일 다중 선택 (EPUB / PDF / TXT)</li>
+            <li>가져오는 동안 권 단위 진행 표시</li>
+            <li>현재 폴더에 바로 추가</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>수동 분류 폴더</h3>
+          <ul>
+            <li>소설·비문학·과학 등 원하는 이름으로 생성</li>
+            <li>길게 눌러 다중 선택 후 폴더로 드래그</li>
+            <li>폴더 안에서는 미분류로 되돌리기</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>책장 UX</h3>
+          <ul>
+            <li>표지·진행률·즐겨찾기</li>
+            <li>검색으로 제목 빠르게 찾기</li>
+            <li>Drive 연결·동기화·해제</li>
+          </ul>
+        </div>
+      </div>
+      <aside class="side-panel">
+        <h3>Drive 연결</h3>
+        <p>앱에서 Google Drive 연결 탭을 연 뒤, 전자책이 있는 폴더만 고르면 됩니다.</p>
+        <ul>
+          <li><strong>폴더 선택</strong> — SAF로 Drive 디렉터리 지정</li>
+          <li><strong>목록 동기화</strong> — 책장에 메타 반영</li>
+          <li><strong>열 때 캐시</strong> — 본문은 기기에 받아 읽기</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="kicker">Reading</span>
+    <h2>넘김·글꼴·테마를 읽기 방식에 맞춥니다.</h2>
+    <p class="section-lead">세로 스크롤과 가로 페이지, 나눔 글꼴, 크림·세피아·야간 배경까지 설정해 두고 위치를 복원합니다.</p>
+    <div class="mode-grid">
+      <article class="mode">
+        <h3>세로 스크롤</h3>
+        <p>챕터를 길게 훑을 때 기본으로 쓰기 좋습니다. 집중 가이드와 함께 줄 단위로 전진할 수 있습니다.</p>
+      </article>
+      <article class="mode">
+        <h3>가로 페이지</h3>
+        <p>한 화면씩 넘기는 책장 모드. 페이지 컬 느낌의 전환으로 종이책 리듬에 가깝게 읽습니다.</p>
+      </article>
+      <article class="mode">
+        <h3>글꼴 · 여백</h3>
+        <p>원본 / 나눔명조 / 나눔바른고딕 / 나눔휴먼. 크기·굵기·행간·좌우·상하 여백을 세로·가로 모드별로 조절합니다.</p>
+      </article>
+      <article class="mode">
+        <h3>목차 · 북마크 · 검색</h3>
+        <p>챕터 목차로 점프하고, 북마크를 남기며, 본문 검색 결과 스니펫에서 바로 위치로 이동합니다.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="kicker">Requirements</span>
+    <h2>지원 환경</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>항목</th><th>내용</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Android</strong></td><td>8.0 (API 26) 이상</td></tr>
+          <tr><td><strong>형식</strong></td><td>EPUB · PDF · TXT / TEXT</td></tr>
+          <tr><td><strong>클라우드</strong></td><td>Google Drive 폴더 (SAF). 열 때 로컬 캐시</td></tr>
+          <tr><td><strong>패키지</strong></td><td><code>com.zjonsu.ebook</code> · 앱 표시명 「도서」</td></tr>
+          <tr><td><strong>배포</strong></td><td>Play Store 미게시. APK 사이드로드</td></tr>
+          <tr><td><strong>미포함</strong></td><td>iOS 빌드, DRM 도서, 웹 스토어 자동 업데이트</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <span class="kicker">Install</span>
+    <h2>Android 설치</h2>
+    <p class="section-lead">APK를 받아 설치한 뒤, 로컬 파일을 가져오거나 Drive 폴더를 연결하면 책장이 채워집니다.</p>
+    <div class="steps">
+      <div class="step">
+        <div>
+          <h3>APK 받기</h3>
+          <p><strong>Reader-1.0.apk</strong>를 다운로드합니다. 아래 버튼 또는 GitHub Releases에서 받을 수 있습니다.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>알 수 없는 앱 허용</h3>
+          <p>브라우저/파일 앱에서 설치할 때 “이 출처 허용” 또는 설정 → 보안 → 알 수 없는 앱 설치를 켜 주세요.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>설치 · 실행</h3>
+          <p>설치 후 홈 화면의 <strong>도서</strong> 아이콘으로 실행합니다. 로컬 가져오기 또는 Google Drive 연결로 책을 추가하세요.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>읽기 설정</h3>
+          <p>리더에서 글꼴·배경·넘김 모드·집중 가이드를 맞춘 뒤, 다음에도 같은 위치에서 이어 읽습니다.</p>
+        </div>
+      </div>
+    </div>
+    <p class="note">Drive 책은 목록만 먼저 맞추고, 실제로 열 때 파일을 캐시합니다. 네트워크가 필요하지만 한 번 받으면 오프라인처럼 이어 갈 수 있습니다.</p>
+    <p class="warn">자체 서명(디버그 키) APK입니다. Play Protect 경고가 나올 수 있으며, 개인용 사이드로드를 전제로 합니다.</p>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <div class="download-band">
+      <h2>지금 받아 설치하기</h2>
+      <p class="section-lead">Reader v1.0 — Android 8+ · EPUB/PDF/TXT · 약 30 MB</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/zjonsu/zjonsu.github.io/releases/download/v1.0.0-reader/Reader-1.0.apk" download>
+          Reader-1.0.apk
+        </a>
+        <a class="btn btn-ghost" href="https://zjonsu.github.io/">다른 앱 보기</a>
+      </div>
+      <p class="dl-meta" style="margin-top:18px">
+        <a href="https://github.com/zjonsu/zjonsu.github.io/releases/tag/v1.0.0-reader" target="_blank" rel="noopener">릴리즈 노트</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Reader — <a href="https://zjonsu.github.io/">zjonsu.github.io</a>
+  </div>
+</footer>
+
+</body>
+</html>
