@@ -75,6 +75,10 @@ button{font:inherit}
 .nav-links{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 .nav-links a{padding:7px 12px;border-radius:9px;font-size:13px;font-weight:650;color:var(--ink-2);transition:.15s}
 .nav-links a:hover,.nav-links a.active{background:var(--brand-50);color:var(--brand-700)}
+.nav-links a.live{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:750;
+  color:#fff;background:linear-gradient(130deg,var(--brand),var(--ai));box-shadow:0 4px 14px rgba(38,87,255,.28)}
+.nav-links a.live:hover{color:#fff;background:linear-gradient(130deg,var(--brand-700),var(--ai));transform:translateY(-1px)}
+.nav-links a.live .ext{font-size:11px;opacity:.85}
 @media(max-width:900px){.nav-links a.desk{display:none}}
 
 /* Hero */
@@ -229,7 +233,7 @@ footer .meta{margin-top:16px;font-size:12.5px;color:var(--muted)}
     <a href="#platform" class="desk">플랫폼</a>
     <a href="#deep-ops" class="desk">운영 가치</a>
     <a href="#architecture" class="desk">아키텍처</a>
-    <a class="cta" href="#domains" style="padding:8px 14px;font-size:13px;border-radius:10px">도메인 둘러보기</a>
+    <a class="live" href="https://www.openax.kr" target="_blank" rel="noopener noreferrer" title="서비스 바로가기 (오픈 예정)">www.openax.kr <span class="ext" aria-hidden="true">↗</span></a>
   </nav>
 </header>
 
@@ -249,8 +253,8 @@ footer .meta{margin-top:16px;font-size:12.5px;color:var(--muted)}
     <span class="badge">Yjs · Tiptap · AI 라우팅</span>
   </div>
   <div class="cta-row">
-    <a class="cta" href="#domains">도메인별 상세 소개</a>
-    <a class="cta ghost" href="#saas">왜 OpenAX인가</a>
+    <a class="cta" href="https://www.openax.kr" target="_blank" rel="noopener noreferrer">서비스 접속 · www.openax.kr</a>
+    <a class="cta ghost" href="#domains">도메인별 상세 소개</a>
   </div>
   <div class="stat-strip">
     <div><div class="n">8+</div><div class="l">핵심 업무 · 플랫폼 영역</div></div>
